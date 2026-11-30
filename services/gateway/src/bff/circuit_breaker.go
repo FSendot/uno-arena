@@ -1,7 +1,10 @@
 package bff
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strings"
 	"sync"
@@ -92,8 +95,37 @@ func (c *circuitBreakerTransport) RoundTrip(request *http.Request) (*http.Respon
 	}
 	response, err := c.next.RoundTrip(request)
 	failed := err != nil || (response != nil && response.StatusCode >= http.StatusInternalServerError)
+	if failed && err == nil && isRoomStarting(response) {
+		failed = false
+	}
 	c.complete(failed, halfOpenProbe)
 	return response, err
+}
+
+// maxRoomStartingPeek bounds the body read used to classify a 503; the peeked
+// bytes are replayed so callers still see the full upstream body.
+const maxRoomStartingPeek = 4 << 10
+
+// isRoomStarting reports whether a 503 is the Room router's expected
+// "runtime not ready yet" signal (ADR-0040). A dedicated room pod takes seconds
+// to start, so counting these as failures would open the circuit on every new
+// room and turn retryable room_starting responses into 502s.
+func isRoomStarting(response *http.Response) bool {
+	if response.StatusCode != http.StatusServiceUnavailable || response.Body == nil {
+		return false
+	}
+	peek, readErr := io.ReadAll(io.LimitReader(response.Body, maxRoomStartingPeek))
+	response.Body = struct {
+		io.Reader
+		io.Closer
+	}{io.MultiReader(bytes.NewReader(peek), response.Body), response.Body}
+	if readErr != nil {
+		return false
+	}
+	var body struct {
+		Code string `json:"code"`
+	}
+	return json.Unmarshal(peek, &body) == nil && body.Code == "room_starting"
 }
 
 func (c *circuitBreakerTransport) allow() (bool, bool) {
