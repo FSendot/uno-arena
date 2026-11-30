@@ -52,6 +52,7 @@ DATASTORE_TIMEOUT="${KIND_DATASTORE_TIMEOUT:-300s}"
 JOB_TIMEOUT="${KIND_JOB_TIMEOUT:-300s}"
 
 kubectl apply -f "${MANIFESTS_DIR}/00-namespace.yaml"
+kubectl apply -f "${MANIFESTS_DIR}/05-application-mesh-authz.yaml"
 kubectl apply -f "${render_dir}/01-local-secrets.yaml"
 kubectl apply -f "${MANIFESTS_DIR}/10-postgres"
 kubectl apply -f "${MANIFESTS_DIR}/20-redis"
