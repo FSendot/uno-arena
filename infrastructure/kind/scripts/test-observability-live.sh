@@ -119,6 +119,9 @@ wait_for_red_series() {
   local name="$1" query="$2"
   for _ in $(seq 1 "${OBS_RED_WAIT_ATTEMPTS:-45}"); do
     prometheus_query_positive "${query}" && return 0
+    # rate() needs the counter to grow between two scrapes; a burst sent
+    # entirely before the first scrape leaves recorded rates at zero.
+    curl -fsS "http://127.0.0.1:${GATEWAY_LOCAL_PORT:-18080}/v1/rooms?limit=1" >/dev/null || true
     sleep "${OBS_RED_WAIT_INTERVAL_SECONDS:-2}"
   done
   die "RED metric missing or non-positive after real Gateway request: ${name}"
@@ -127,7 +130,8 @@ wait_for_red_series() {
 wait_for_red_series raw-count 'sum(http_server_request_duration_seconds_count{job="uno-arena-services",service="gateway"})'
 wait_for_red_series raw-bucket 'sum(http_server_request_duration_seconds_bucket{job="uno-arena-services",service="gateway"})'
 wait_for_red_series recorded-rate 'sum(unoarena:http_requests:rate5m{service="gateway"})'
-wait_for_red_series recorded-p95 'sum(unoarena:http_request_duration_seconds:p95_5m{service="gateway"})'
+# Idle routes yield NaN quantiles, and a NaN poisons sum(); keep only real values.
+wait_for_red_series recorded-p95 'sum(unoarena:http_request_duration_seconds:p95_5m{service="gateway"} > 0)'
 
 rules="$(curl -fsS "http://127.0.0.1:${PROMETHEUS_LOCAL_PORT:-19090}/api/v1/rules")"
 printf '%s' "${rules}" | ruby -rjson -e '

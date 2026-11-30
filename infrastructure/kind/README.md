@@ -201,22 +201,24 @@ does not embed or pre-stage an ARM64 child in a generic manifest.
 | Grafana | `grafana/grafana:13.1.0` | `sha256:121a7a9ece6dc10b969f1f96eed64b4f07dfac0d0b8abc070f7cb83bbde86f63` |
 | Prometheus | `prom/prometheus:v3.13.1` | `sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893` |
 | kube-state-metrics | `registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.19.1` | `sha256:85108987d044b18a098126732f98602df408888c0f7d456241f5abefb9744bc1` |
-| MinIO | `quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z` | `sha256:a1ea29fa28355559ef137d71fc570e508a214ec84ff8083e39bc5428980b015e` |
-| MinIO client | `quay.io/minio/mc:RELEASE.2025-04-16T18-13-26Z` | `sha256:aead63c77f9db9107f1696fb08ecb0faeda23729cde94b0f663edf4fe09728e3` |
+| MinIO | `docker.io/bitnamilegacy/minio:2025.4.22` | `sha256:50cec18ac4184af4671a78aedd5554942c8ae105d51a465fa82037949046da01` |
+| MinIO client | `docker.io/bitnamilegacy/minio-client:2025.4.16` | `sha256:8a86e441decf053093c5977d49290298295f850c7843652f93e970ab15871dd1` |
 | PostgreSQL | `postgres:18.4-alpine3.24` | `sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15` |
 | Apache Kafka | `apache/kafka:4.3.1` | `sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837` |
 | Redis | `redis:8.8.0-alpine` | `sha256:9d317178eceac8454a2284a9e6df2466b93c745529947f0cd42a0fa9609d7005` |
 | ClickHouse | `clickhouse/clickhouse-server:26.6.1.1193` | `sha256:1d1f6508eba2dccce2cee9913907c5f7766327debc57a6b1991f2c9e3176c163` |
 | Keycloak | `quay.io/keycloak/keycloak:26.7.0` | `sha256:2eb3cd316835c990e69e26ade292ffa78f6fb0db7d5fc6377463c162e1979ac0` |
 | PgBouncer | `edoburu/pgbouncer:v1.24.1-p1` | `sha256:3db3d7223e93af52b4116f642951a1a5fa44702a88c2a59cf7562cac19320c9e` |
-| Debezium Connect | `quay.io/debezium/connect:3.6.0.Final` | `sha256:d574a7c9575ed78e2349a034ebdf57a99c516771b3dddb7bbeeb44f912a36e22` |
-| Debezium Server | `quay.io/debezium/server:3.6.0.Final` | `sha256:accbc0d52bcd53f1fe745c2c4957eea8c39be9fd000fb9c20b7d33cbd6c2bfc2` |
+| Debezium Connect | `quay.io/debezium/connect:3.6.0.Final` | `sha256:698f0559e667a242f962221079e75917b2b7a3ad4de62661e977628da0e33b45` |
+| Debezium Server | `quay.io/debezium/server:3.6.0.Final` | `sha256:0c5e1eeb2bcaf44facb386a7fdad53d4bb232b812979b4068e989b6ed1008b5c` |
 | Istio pilot | `docker.io/istio/pilot:1.30.2` | `sha256:d158739d5286f7899bc039589d248720c2a9b6622d54eeb7a3fdfbb65200c22c` |
 | Istio CNI | `docker.io/istio/install-cni:1.30.2` | `sha256:b2eb80818fc345e3e9033f424ec7757cbf1a9d9a6494fea79648dab4887f2f7f` |
 | Istio ztunnel | `docker.io/istio/ztunnel:1.30.2` | `sha256:64d7c4ea9621fdad66160744dcf76999995fcc0ac399d04aba76d6d0aae72242` |
 
-MinIO is an explicit local-only exception: later source releases do not have a
-corresponding official server container. Production deploys no MinIO image and uses
+MinIO is an explicit local-only exception: MinIO withdrew its official server and
+client containers (the earlier `quay.io/minio` digests no longer resolve), so kind
+uses the frozen Bitnami legacy builds of the same releases with an explicit `minio`
+command that bypasses the Bitnami entrypoint. Production deploys no MinIO image and uses
 external S3.
 
 KurrentDB 26.0.3 currently has no suitable common index. The deployment selects one
@@ -384,9 +386,9 @@ Connectors and Server use `snapshot.mode=no_data` (streaming only). Structure/st
 checks do not claim live CDC delivery.
 
 Debezium `3.6.0.Final` is pinned to Connect index
-`sha256:d574a7c9575ed78e2349a034ebdf57a99c516771b3dddb7bbeeb44f912a36e22`
+`sha256:698f0559e667a242f962221079e75917b2b7a3ad4de62661e977628da0e33b45`
 and Server index
-`sha256:accbc0d52bcd53f1fe745c2c4957eea8c39be9fd000fb9c20b7d33cbd6c2bfc2`.
+`sha256:0c5e1eeb2bcaf44facb386a7fdad53d4bb232b812979b4068e989b6ed1008b5c`.
 The release tag remains documentation only and registry republishing cannot change
 the workload reference.
 

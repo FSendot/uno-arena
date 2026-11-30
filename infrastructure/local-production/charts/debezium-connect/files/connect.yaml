@@ -36,9 +36,9 @@ metadata:
     uno-arena.local/debezium-role: kafka-connect
 data:
   # Workload image = exact SOURCE_IMAGE_REF. Loader: docker exec + crictl pull on kind node.
-  SOURCE_IMAGE_REF: quay.io/debezium/connect:3.6.0.Final@sha256:d574a7c9575ed78e2349a034ebdf57a99c516771b3dddb7bbeeb44f912a36e22
+  SOURCE_IMAGE_REF: quay.io/debezium/connect:3.6.0.Final@sha256:698f0559e667a242f962221079e75917b2b7a3ad4de62661e977628da0e33b45
   IMAGE_VERSION: 3.6.0.Final
-  MULTIARCH_INDEX_DIGEST: sha256:d574a7c9575ed78e2349a034ebdf57a99c516771b3dddb7bbeeb44f912a36e22
+  MULTIARCH_INDEX_DIGEST: sha256:698f0559e667a242f962221079e75917b2b7a3ad4de62661e977628da0e33b45
   # Shared Outbox Event Router field contract (column names match migrations).
   OUTBOX_ROUTER_NOTES: |
     route.by.field=topic

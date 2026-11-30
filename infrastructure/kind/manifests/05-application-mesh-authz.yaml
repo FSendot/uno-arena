@@ -1,0 +1,20 @@
+# Kind-only east-west allow for the application namespace.
+# The observability chart installs a default-deny policy in `uno-arena` but must
+# not broaden application access itself. Local-production replaces this rule with
+# per-service-account policies (infrastructure/local-production/manifests/
+# 40-ambient-security.yaml); kind workloads do not all have dedicated service
+# accounts, so this lane keeps the namespace-scoped rule. Port 9090 (metrics)
+# stays restricted to the Prometheus principal.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-application-internal
+  namespace: uno-arena
+  annotations: {uno-arena.local/warning: "Local kind lane only"}
+spec:
+  action: ALLOW
+  rules:
+    - from:
+        - source: {namespaces: ["uno-arena"]}
+      to:
+        - operation: {notPorts: ["9090"]}

@@ -643,6 +643,9 @@ func (s *Server) dispatchCommand(w http.ResponseWriter, r *http.Request, pathRoo
 			_ = httpx.WriteError(w, http.StatusConflict, "stale_room_generation", "room runtime generation is stale", corr.CorrelationID, raw.CommandID)
 			return
 		}
+		slog.ErrorContext(r.Context(), "room command failed", "event", "room_command_failed",
+			"correlationId", corr.CorrelationID, "commandId", raw.CommandID, "commandType", raw.Type,
+			"roomId", roomID, "error", res.Err.Error())
 		_ = httpx.WriteError(w, http.StatusBadGateway, "integrity_append_failed", res.Err.Error(), corr.CorrelationID, raw.CommandID)
 		return
 	}

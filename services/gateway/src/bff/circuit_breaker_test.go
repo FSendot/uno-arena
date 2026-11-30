@@ -241,3 +241,56 @@ func TestLateClosedRequestCannotCompleteHalfOpenProbe(t *testing.T) {
 		t.Fatalf("probe: %v", err)
 	}
 }
+
+func TestCircuitBreakerIgnoresRoomStartingAndPreservesBody(t *testing.T) {
+	const body = `{"code":"room_starting","message":"room runtime is not ready"}`
+	calls := 0
+	breaker := &circuitBreakerTransport{
+		next: breakerRoundTripFunc(func(*http.Request) (*http.Response, error) {
+			calls++
+			return &http.Response{StatusCode: http.StatusServiceUnavailable,
+				Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
+		}),
+		upstream: "room", failureThreshold: 2, openTimeout: time.Minute, state: CircuitClosed,
+		now: time.Now,
+	}
+	client := &http.Client{Transport: breaker}
+	request, _ := http.NewRequest(http.MethodPost, "http://room.test/internal/v1/commands", nil)
+	for range 5 {
+		response, err := client.Do(request)
+		if err != nil {
+			t.Fatalf("room_starting must not open the circuit: %v", err)
+		}
+		got, _ := io.ReadAll(response.Body)
+		_ = response.Body.Close()
+		if string(got) != body {
+			t.Fatalf("body=%q", got)
+		}
+	}
+	if calls != 5 || breaker.state != CircuitClosed {
+		t.Fatalf("calls=%d state=%s", calls, breaker.state)
+	}
+}
+
+func TestCircuitBreakerStillCountsOtherServiceUnavailable(t *testing.T) {
+	breaker := &circuitBreakerTransport{
+		next: breakerRoundTripFunc(func(*http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: http.StatusServiceUnavailable,
+				Body: io.NopCloser(strings.NewReader(`{"code":"not_ready"}`)), Header: make(http.Header)}, nil
+		}),
+		upstream: "room", failureThreshold: 2, openTimeout: time.Minute, state: CircuitClosed,
+		now: time.Now,
+	}
+	client := &http.Client{Transport: breaker}
+	request, _ := http.NewRequest(http.MethodGet, "http://room.test/ready", nil)
+	for range 2 {
+		response, err := client.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = response.Body.Close()
+	}
+	if breaker.state != CircuitOpen {
+		t.Fatalf("state=%s", breaker.state)
+	}
+}
