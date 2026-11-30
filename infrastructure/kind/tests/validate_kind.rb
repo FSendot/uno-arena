@@ -249,7 +249,7 @@ fail_collect(failures, "missing test-redis-aof-structure.sh") unless File.file?(
 puts "ok redis-local-aof"
 
 # --- Debezium Server (Room realtime → Redis); structure only, no delivery claim ---
-DEBEZIUM_SERVER_INDEX_DIGEST = "sha256:accbc0d52bcd53f1fe745c2c4957eea8c39be9fd000fb9c20b7d33cbd6c2bfc2"
+DEBEZIUM_SERVER_INDEX_DIGEST = "sha256:0c5e1eeb2bcaf44facb386a7fdad53d4bb232b812979b4068e989b6ed1008b5c"
 DEBEZIUM_SERVER_SOURCE_IMAGE = "quay.io/debezium/server:3.6.0.Final@#{DEBEZIUM_SERVER_INDEX_DIGEST}"
 DEBEZIUM_SERVER_STALE_TAG = "docker.io/uno-arena/debezium-server:3.6.0.Final-3754ca3df34b"
 DEBEZIUM_SERVER_SHORT_STALE = "uno-arena/debezium-server:3.6.0.Final-3754ca3df34b"
@@ -313,7 +313,7 @@ fail_collect(failures, "Debezium Server loader must not encode ctr content / con
 puts "ok debezium-server-room-realtime"
 
 # --- Debezium Kafka Connect (four outbox routers); structure only, no delivery claim ---
-DEBEZIUM_CONNECT_MULTIARCH_DIGEST = "sha256:d574a7c9575ed78e2349a034ebdf57a99c516771b3dddb7bbeeb44f912a36e22"
+DEBEZIUM_CONNECT_MULTIARCH_DIGEST = "sha256:698f0559e667a242f962221079e75917b2b7a3ad4de62661e977628da0e33b45"
 DEBEZIUM_CONNECT_SOURCE_IMAGE = "quay.io/debezium/connect:3.6.0.Final@#{DEBEZIUM_CONNECT_MULTIARCH_DIGEST}"
 DEBEZIUM_CONNECT_STALE_TAG = "docker.io/uno-arena/debezium-connect:3.6.0.Final-b7ca129320f4"
 DEBEZIUM_CONNECT_SHORT_STALE = "uno-arena/debezium-connect:3.6.0.Final-b7ca129320f4"

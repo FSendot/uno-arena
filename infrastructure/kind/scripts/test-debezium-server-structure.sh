@@ -27,7 +27,7 @@ grep -qEi 'SSE E2E not claimed|Gateway SSE E2E not claimed|not claim' "${LIVE_RE
   || die "live Redis script must disclaim Gateway SSE E2E"
 
 # --- Image: exact quay digest + Never; node-native crictl pull (no kind load / no local runtime tags) ---
-MULTIARCH_DIGEST="sha256:accbc0d52bcd53f1fe745c2c4957eea8c39be9fd000fb9c20b7d33cbd6c2bfc2"
+MULTIARCH_DIGEST="sha256:0c5e1eeb2bcaf44facb386a7fdad53d4bb232b812979b4068e989b6ed1008b5c"
 SOURCE_IMAGE="quay.io/debezium/server:3.6.0.Final@${MULTIARCH_DIGEST}"
 STALE_RUNTIME_TAG="docker.io/uno-arena/debezium-server:3.6.0.Final-3754ca3df34b"
 SHORT_STALE_TAG="uno-arena/debezium-server:3.6.0.Final-3754ca3df34b"

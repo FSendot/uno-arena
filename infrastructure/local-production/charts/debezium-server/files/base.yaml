@@ -16,9 +16,9 @@ metadata:
     uno-arena.local/cdc-pipeline: room-realtime-redis
 data:
   # Workload image = exact SOURCE_IMAGE_REF. Loader: docker exec + crictl pull on kind node.
-  SOURCE_IMAGE_REF: quay.io/debezium/server:3.6.0.Final@sha256:accbc0d52bcd53f1fe745c2c4957eea8c39be9fd000fb9c20b7d33cbd6c2bfc2
+  SOURCE_IMAGE_REF: quay.io/debezium/server:3.6.0.Final@sha256:0c5e1eeb2bcaf44facb386a7fdad53d4bb232b812979b4068e989b6ed1008b5c
   IMAGE_VERSION: 3.6.0.Final
-  MULTIARCH_INDEX_DIGEST: sha256:accbc0d52bcd53f1fe745c2c4957eea8c39be9fd000fb9c20b7d33cbd6c2bfc2
+  MULTIARCH_INDEX_DIGEST: sha256:0c5e1eeb2bcaf44facb386a7fdad53d4bb232b812979b4068e989b6ed1008b5c
   application.properties: |
     # Quarkus / health
     quarkus.http.port=8080

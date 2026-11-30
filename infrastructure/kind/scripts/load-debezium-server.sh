@@ -17,8 +17,8 @@ assert_kind_context
 
 # Must match infrastructure/kind/manifests/80-debezium-server Deployment image.
 DEBEZIUM_SERVER_VERSION="${DEBEZIUM_SERVER_VERSION:-3.6.0.Final}"
-DEBEZIUM_SERVER_INDEX_DIGEST="${DEBEZIUM_SERVER_INDEX_DIGEST:-sha256:accbc0d52bcd53f1fe745c2c4957eea8c39be9fd000fb9c20b7d33cbd6c2bfc2}"
-DEBEZIUM_SERVER_SOURCE_IMAGE="${DEBEZIUM_SERVER_SOURCE_IMAGE:-quay.io/debezium/server:3.6.0.Final@sha256:accbc0d52bcd53f1fe745c2c4957eea8c39be9fd000fb9c20b7d33cbd6c2bfc2}"
+DEBEZIUM_SERVER_INDEX_DIGEST="${DEBEZIUM_SERVER_INDEX_DIGEST:-sha256:0c5e1eeb2bcaf44facb386a7fdad53d4bb232b812979b4068e989b6ed1008b5c}"
+DEBEZIUM_SERVER_SOURCE_IMAGE="${DEBEZIUM_SERVER_SOURCE_IMAGE:-quay.io/debezium/server:3.6.0.Final@sha256:0c5e1eeb2bcaf44facb386a7fdad53d4bb232b812979b4068e989b6ed1008b5c}"
 
 # Prior broken local runtime tag from kind-load staging (remove so crictl cannot reuse bad metadata).
 DEBEZIUM_SERVER_STALE_RUNTIME_TAG="docker.io/uno-arena/debezium-server:3.6.0.Final-3754ca3df34b"
