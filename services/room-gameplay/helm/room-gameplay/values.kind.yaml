@@ -38,6 +38,9 @@ env:
   TOURNAMENT_URL: http://tournament-orchestration.uno-arena.svc.cluster.local:8080
   GAME_INTEGRITY_URL: http://game-integrity.uno-arena.svc.cluster.local:8080
   REDIS_URL: redis://redis.uno-arena.svc.cluster.local:6379/2
+  # Single-node contention can push KurrentDB-backed deck operations past the
+  # base 1.5s header budget; use the adapter's 4s ceiling (ADR-0019 bound).
+  GAME_INTEGRITY_HTTP_TIMEOUT_MILLIS: "4000"
   # Durable mode: no ROOM_CAPABILITY_MODE; DATABASE_URL from secret.
   # KAFKA_BROKERS is not consumed by Room; outbox delivery is external CDC.
 

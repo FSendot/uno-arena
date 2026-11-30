@@ -392,7 +392,7 @@ func wireRoomDurableRuntime(cfg roomRuntimeConfig, clock app.Clock) (roomRuntime
 		auditSink = sink
 	}
 
-	integrityClient := app.NewIntegrityHTTPClient(cfg.GameIntegrityHTTPTimeout)
+	integrityClient := instrumentRoomHTTPClient(app.NewIntegrityHTTPClient(cfg.GameIntegrityHTTPTimeout))
 	integrity := app.NewHTTPGameIntegrity(cfg.GameIntegrityURL, cfg.GameIntegrityCred, integrityClient)
 	if auditCred := strings.TrimSpace(os.Getenv("GAME_INTEGRITY_AUDIT_CREDENTIAL")); auditCred != "" {
 		integrity.AuditCredential = auditCred
@@ -504,7 +504,7 @@ func wireRoomCapabilityRuntime(cfg roomRuntimeConfig, clock app.Clock, publisher
 	var integrity app.GameIntegrity = app.ClosedGameIntegrity{}
 	var deals app.DealSource = app.ClosedDealSource{}
 	if cfg.GameIntegrityURL != "" {
-		integrityClient := app.NewIntegrityHTTPClient(cfg.GameIntegrityHTTPTimeout)
+		integrityClient := instrumentRoomHTTPClient(app.NewIntegrityHTTPClient(cfg.GameIntegrityHTTPTimeout))
 		integrity = app.NewHTTPGameIntegrity(cfg.GameIntegrityURL, cfg.GameIntegrityCred, integrityClient)
 		deals = app.NewHTTPDealSource(cfg.GameIntegrityURL, cfg.GameIntegrityCred, integrityClient)
 	}

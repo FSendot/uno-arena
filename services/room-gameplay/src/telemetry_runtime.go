@@ -30,6 +30,26 @@ func startRoomTelemetry(ctx context.Context) (*telemetry.Runtime, error) {
 	return runtime, nil
 }
 
+// instrumentRoomHTTPClient wraps a dedicated client's transport with the same
+// tracing/propagation as http.DefaultTransport. Clients that build their own
+// transport (Game Integrity) would otherwise drop traceparent at the hop.
+func instrumentRoomHTTPClient(client *http.Client) *http.Client {
+	runtime := roomProcessTelemetry
+	if runtime == nil || client == nil {
+		return client
+	}
+	next := client.Transport
+	if next == nil {
+		next = roomBaseHTTPTransport.Clone()
+	}
+	client.Transport = otelhttp.NewTransport(next,
+		otelhttp.WithTracerProvider(runtime.TracerProvider),
+		otelhttp.WithPropagators(runtime.Propagator),
+		otelhttp.WithSpanNameFormatter(func(string, *http.Request) string { return "room-gameplay.http.client" }),
+	)
+	return client
+}
+
 func roomHTTPHandler(runtime *telemetry.Runtime, next http.Handler) http.Handler {
 	return otelhttp.NewHandler(next, "room-gameplay.http.server",
 		otelhttp.WithTracerProvider(runtime.TracerProvider),
